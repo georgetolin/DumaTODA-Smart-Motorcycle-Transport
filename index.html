@@ -4,13 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DumaTODA - Smart Motorcycle Transport</title>
-  <meta name="description" content="AI-powered motorcycle ride-hailing and delivery service. Ride Smart, Arrive Fast.">
+  <meta name="description" content="AI-powered motorcycle ride-hailing and delivery service in Dumaguete City. Ride Smart, Arrive Fast.">
   
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Google Maps API -->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDummyKey&libraries=places"></script>
   
   <style>
     :root {
@@ -269,8 +266,8 @@
       max-width: 700px;
     }
 
-    .ai-badge {
-      background: linear-gradient(135deg, var(--info), var(--accent));
+    .location-badge {
+      background: linear-gradient(135deg, #8B5CF6, #7C3AED);
       color: white;
       padding: 6px 12px;
       border-radius: 20px;
@@ -283,7 +280,7 @@
     }
 
     @media (max-width: 640px) {
-      .ai-badge {
+      .location-badge {
         display: block;
         margin: 8px 0 0 0;
         width: fit-content;
@@ -714,6 +711,55 @@
       border-radius: 8px;
       overflow: hidden;
       min-height: 400px;
+      background: var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .map-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .map-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .map-marker {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: var(--duma-green);
+      border: 3px solid white;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .map-marker.driver {
+      background: var(--info);
+      animation: pulse 2s infinite;
+    }
+
+    .map-marker.pickup {
+      background: var(--accent);
+    }
+
+    .map-marker.destination {
+      background: var(--duma-orange);
     }
 
     .map-header {
@@ -1186,6 +1232,35 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-20px); }
     }
+
+    /* ===== DUMAGUETE LOCATIONS ===== */
+    .popular-locations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .location-tag {
+      background: var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+
+    .location-tag:hover {
+      background: var(--border-light);
+      border-color: var(--duma-green);
+    }
+
+    .location-tag.active {
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      color: white;
+    }
   </style>
 </head>
 <body data-theme="dark">
@@ -1222,14 +1297,26 @@
           <div class="header">
             <div class="top-bar">
               <div>
-                <h1>Book Your Ride <span class="duma-badge"><i class="fas fa-bolt"></i> AI-Powered</span></h1>
-                <p class="subtitle">Get matched with the nearest available driver using our AI matching system</p>
+                <h1>Book Your Ride in Dumaguete <span class="location-badge"><i class="fas fa-map-marker-alt"></i> 6200</span></h1>
+                <p class="subtitle">Get matched with the nearest available driver using our AI matching system. Serving Dumaguete City and surrounding areas.</p>
               </div>
               <button class="theme-toggle" id="themeBtn">
                 <span class="theme-icon">🌙</span>
                 <span class="theme-text">Dark Mode</span>
               </button>
             </div>
+          </div>
+
+          <!-- Popular Dumaguete Locations -->
+          <div class="popular-locations">
+            <div class="location-tag active" data-location="Silliman University">Silliman University</div>
+            <div class="location-tag" data-location="Robinsons Place Dumaguete">Robinsons Place</div>
+            <div class="location-tag" data-location="Dumaguete Port">Dumaguete Port</div>
+            <div class="location-tag" data-location="Quezon Park">Quezon Park</div>
+            <div class="location-tag" data-location="Sibulan Airport">Sibulan Airport</div>
+            <div class="location-tag" data-location="Boulevard">Rizal Boulevard</div>
+            <div class="location-tag" data-location="Freedom Park">Freedom Park</div>
+            <div class="location-tag" data-location="City Hall">City Hall</div>
           </div>
 
           <!-- Location Inputs -->
@@ -1239,8 +1326,8 @@
               <input 
                 type="text" 
                 id="pickup" 
-                placeholder="Enter pickup address"
-                value="Makati City, Metro Manila"
+                placeholder="Enter pickup address in Dumaguete"
+                value="Silliman University, Dumaguete City"
               >
               <div class="input-hint">Click microphone icon for voice input</div>
             </div>
@@ -1250,10 +1337,10 @@
               <input 
                 type="text" 
                 id="destination" 
-                placeholder="Where are you going?"
-                value="Bonifacio Global City, Taguig"
+                placeholder="Where in Dumaguete are you going?"
+                value="Robinsons Place Dumaguete"
               >
-              <div class="input-hint">AI suggests popular destinations</div>
+              <div class="input-hint">AI suggests popular Dumaguete destinations</div>
             </div>
           </div>
 
@@ -1274,8 +1361,8 @@
               <div class="ride-type-details">
                 <h3>Standard Bike</h3>
                 <p>Clean helmet provided</p>
-                <div class="ride-type-price">₱80 - ₱150</div>
-                <div class="ride-type-estimate">ETA: 5-8 min</div>
+                <div class="ride-type-price">₱25 - ₱80</div>
+                <div class="ride-type-estimate">ETA: 3-6 min</div>
               </div>
             </div>
             
@@ -1286,8 +1373,8 @@
               <div class="ride-type-details">
                 <h3>Premium Bike</h3>
                 <p>Experienced driver, newer bike</p>
-                <div class="ride-type-price">₱120 - ₱200</div>
-                <div class="ride-type-estimate">ETA: 3-6 min</div>
+                <div class="ride-type-price">₱40 - ₱120</div>
+                <div class="ride-type-estimate">ETA: 2-5 min</div>
               </div>
             </div>
             
@@ -1298,8 +1385,8 @@
               <div class="ride-type-details">
                 <h3>Eco Bike ⚡</h3>
                 <p>Electric motorcycle</p>
-                <div class="ride-type-price">₱90 - ₱180</div>
-                <div class="ride-type-estimate">ETA: 4-7 min</div>
+                <div class="ride-type-price">₱30 - ₱100</div>
+                <div class="ride-type-estimate">ETA: 3-6 min</div>
               </div>
             </div>
             
@@ -1310,7 +1397,7 @@
               <div class="ride-type-details">
                 <h3>Send Package</h3>
                 <p>Door-to-door delivery</p>
-                <div class="ride-type-price">₱50 - ₱120</div>
+                <div class="ride-type-price">₱40 - ₱150</div>
                 <div class="ride-type-estimate">Same-day delivery</div>
               </div>
             </div>
@@ -1384,19 +1471,19 @@
               <div class="result-item driver">
                 <h3>Your Driver</h3>
                 <div class="driver-info">
-                  <div class="driver-avatar">RS</div>
+                  <div class="driver-avatar">JR</div>
                   <div class="driver-details">
-                    <h4>Rico Santos</h4>
+                    <h4>Junrey Ramos</h4>
                     <div class="driver-rating">
                       <i class="fas fa-star"></i>
                       <i class="fas fa-star"></i>
                       <i class="fas fa-star"></i>
                       <i class="fas fa-star"></i>
                       <i class="fas fa-star-half-alt"></i>
-                      <span style="margin-left: 5px;">4.8</span>
+                      <span style="margin-left: 5px;">4.7</span>
                     </div>
                     <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
-                      Bike: Honda Beat • ABC 123
+                      Bike: Honda Click • ABC 123
                     </div>
                   </div>
                 </div>
@@ -1404,7 +1491,7 @@
               
               <div class="result-item price">
                 <h3>Fare Estimate</h3>
-                <div class="result-value">₱145</div>
+                <div class="result-value">₱65</div>
                 <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
                   Includes insurance and service fee
                 </div>
@@ -1412,17 +1499,17 @@
               
               <div class="result-item eta">
                 <h3>Arrival Time</h3>
-                <div class="result-value">5 min</div>
+                <div class="result-value">4 min</div>
                 <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
-                  Driver is 1.2 km away
+                  Driver is 0.8 km away
                 </div>
               </div>
               
               <div class="result-item distance">
                 <h3>Distance</h3>
-                <div class="result-value">8.5 km</div>
+                <div class="result-value">2.3 km</div>
                 <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
-                  Approximately 22 min travel time
+                  Approximately 8 min travel time
                 </div>
               </div>
             </div>
@@ -1474,16 +1561,16 @@
 
           <div class="footer">
             <div class="tip">
-              <p><strong><i class="fas fa-lightbulb duma-icon"></i> DumaTODA Tip:</strong></p>
-              <p>• Use voice commands for faster booking<br>
-              • Eco Bikes reduce carbon emissions by 65%<br>
-              • Premium riders have 4.5+ star ratings<br>
-              • Share your ride with family for safety</p>
+              <p><strong><i class="fas fa-lightbulb duma-icon"></i> DumaTODA Dumaguete:</strong></p>
+              <p>• Serving Dumaguete City (Zip 6200) and surrounding areas<br>
+              • Standard Dumaguete fares: ₱25-₱80 within city proper<br>
+              • Eco Bikes available to reduce carbon emissions<br>
+              • 24/7 service available in key areas</p>
             </div>
             <div class="duma-footer">
               <p><strong>DumaTODA - Ride Smart, Arrive Fast</strong><br>
               <span style="font-size: 0.8rem; opacity: 0.7;">
-                AI-powered motorcycle transport | 99.999% safety record | Metro Manila
+                AI-powered motorcycle transport | Serving Dumaguete City 6200 | 99.999% safety record
               </span></p>
             </div>
           </div>
@@ -1495,7 +1582,7 @@
         <div class="ride-details-container">
           <div class="header">
             <h1>Live Ride Tracking <span class="duma-badge"><i class="fas fa-satellite"></i> LIVE</span></h1>
-            <p class="subtitle">Real-time tracking of your ride with AI-powered route optimization</p>
+            <p class="subtitle">Real-time tracking of your ride in Dumaguete City with AI-powered route optimization</p>
           </div>
 
           <!-- Tracking Status Steps -->
@@ -1538,11 +1625,11 @@
               <div style="display: inline-block; text-align: left;">
                 <h3 style="margin-bottom: 10px;">Driver En Route</h3>
                 <div style="display: flex; align-items: center; gap: 15px;">
-                  <div class="driver-avatar" style="width: 50px; height: 50px; font-size: 1.2rem;">RS</div>
+                  <div class="driver-avatar" style="width: 50px; height: 50px; font-size: 1.2rem;">JR</div>
                   <div>
-                    <div style="font-weight: 600; font-size: 1.1rem;">Rico Santos</div>
+                    <div style="font-weight: 600; font-size: 1.1rem;">Junrey Ramos</div>
                     <div style="color: var(--text-muted); font-size: 0.9rem;">
-                      <i class="fas fa-motorcycle"></i> Honda Beat • ABC 123
+                      <i class="fas fa-motorcycle"></i> Honda Click • ABC 123
                     </div>
                     <div class="driver-rating" style="margin-top: 5px;">
                       <i class="fas fa-star"></i>
@@ -1550,7 +1637,7 @@
                       <i class="fas fa-star"></i>
                       <i class="fas fa-star"></i>
                       <i class="fas fa-star-half-alt"></i>
-                      <span style="margin-left: 5px;">4.8 (500+ rides)</span>
+                      <span style="margin-left: 5px;">4.7 (300+ rides)</span>
                     </div>
                   </div>
                 </div>
@@ -1562,19 +1649,19 @@
           <div class="result-grid" style="margin-top: 20px;">
             <div class="result-item">
               <h3>Time to Pickup</h3>
-              <div class="result-value">3 min</div>
+              <div class="result-value">2 min</div>
             </div>
             <div class="result-item">
               <h3>Distance to You</h3>
-              <div class="result-value">1.2 km</div>
+              <div class="result-value">0.8 km</div>
             </div>
             <div class="result-item">
               <h3>Travel Time</h3>
-              <div class="result-value">22 min</div>
+              <div class="result-value">8 min</div>
             </div>
             <div class="result-item">
               <h3>Total Distance</h3>
-              <div class="result-value">8.5 km</div>
+              <div class="result-value">2.3 km</div>
             </div>
           </div>
 
@@ -1597,7 +1684,7 @@
 
           <div class="footer" style="margin-top: 30px;">
             <div class="tip">
-              <p><strong><i class="fas fa-exclamation-triangle duma-icon"></i> Safety First:</strong></p>
+              <p><strong><i class="fas fa-exclamation-triangle duma-icon"></i> Safety First in Dumaguete:</strong></p>
               <p>• Verify driver details before boarding<br>
               • Always wear the provided helmet<br>
               • Share your trip with trusted contacts<br>
@@ -1611,8 +1698,8 @@
       <div class="tab-content" id="delivery-tab">
         <div class="booking-container">
           <div class="header">
-            <h1>Send a Package <span class="duma-badge"><i class="fas fa-shipping-fast"></i> SAME-DAY</span></h1>
-            <p class="subtitle">Door-to-door package delivery with real-time tracking</p>
+            <h1>Send a Package in Dumaguete <span class="duma-badge"><i class="fas fa-shipping-fast"></i> SAME-DAY</span></h1>
+            <p class="subtitle">Door-to-door package delivery with real-time tracking. Serving Dumaguete City 6200.</p>
           </div>
 
           <div class="grid">
@@ -1621,8 +1708,8 @@
               <input 
                 type="text" 
                 id="pickupAddress" 
-                placeholder="Where to pick up the package?"
-                value="Makati City, Metro Manila"
+                placeholder="Where in Dumaguete to pick up?"
+                value="Silliman University, Dumaguete City"
               >
             </div>
             
@@ -1631,8 +1718,8 @@
               <input 
                 type="text" 
                 id="deliveryAddress" 
-                placeholder="Where to deliver?"
-                value="Quezon City, Metro Manila"
+                placeholder="Where in Dumaguete to deliver?"
+                value="Bantayan, Dumaguete City"
               >
             </div>
           </div>
@@ -1677,9 +1764,9 @@
               </div>
               <div class="ride-type-details">
                 <h3>Standard Delivery</h3>
-                <p>Within 3 hours</p>
-                <div class="ride-type-price">₱80 - ₱150</div>
-                <div class="ride-type-estimate">3-hour delivery window</div>
+                <p>Within 2 hours</p>
+                <div class="ride-type-price">₱40 - ₱100</div>
+                <div class="ride-type-estimate">2-hour delivery window</div>
               </div>
             </div>
             
@@ -1690,7 +1777,7 @@
               <div class="ride-type-details">
                 <h3>Express Delivery</h3>
                 <p>Within 1 hour</p>
-                <div class="ride-type-price">₱150 - ₱250</div>
+                <div class="ride-type-price">₱80 - ₱150</div>
                 <div class="ride-type-estimate">1-hour delivery window</div>
               </div>
             </div>
@@ -1712,15 +1799,15 @@
               </div>
               <div class="result-item">
                 <h3>Estimated Cost</h3>
-                <div class="result-value">₱120</div>
+                <div class="result-value">₱75</div>
               </div>
               <div class="result-item">
                 <h3>Pickup Time</h3>
-                <div class="result-value">15-20 min</div>
+                <div class="result-value">10-15 min</div>
               </div>
               <div class="result-item">
                 <h3>Delivery Time</h3>
-                <div class="result-value">2-3 hours</div>
+                <div class="result-value">1-2 hours</div>
               </div>
             </div>
 
@@ -1752,7 +1839,7 @@
 
           <div class="footer" style="margin-top: 30px;">
             <div class="tip">
-              <p><strong><i class="fas fa-info-circle duma-icon"></i> Delivery Guidelines:</strong></p>
+              <p><strong><i class="fas fa-info-circle duma-icon"></i> Dumaguete Delivery Guidelines:</strong></p>
               <p>• Maximum package weight: 10kg<br>
               • Insurance coverage: ₱5,000 per delivery<br>
               • Photo confirmation upon delivery<br>
@@ -1767,8 +1854,8 @@
     <div class="map-container">
       <div class="map-header">
         <div class="map-title">
-          <i class="fas fa-map duma-icon"></i> Live Map
-          <span class="duma-badge" style="font-size: 0.7rem; margin-left: 8px;">AI</span>
+          <i class="fas fa-map duma-icon"></i> Dumaguete City Map
+          <span class="duma-badge" style="font-size: 0.7rem; margin-left: 8px;">6200</span>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <span id="mapStatus" style="font-size: 0.9rem; color: var(--duma-green);">
@@ -1781,9 +1868,6 @@
         <button class="map-btn active" id="mapStandard">
           <i class="fas fa-road"></i> Standard
         </button>
-        <button class="map-btn" id="mapTraffic">
-          <i class="fas fa-traffic-light"></i> Traffic
-        </button>
         <button class="map-btn" id="mapSatellite">
           <i class="fas fa-satellite"></i> Satellite
         </button>
@@ -1793,12 +1877,29 @@
       </div>
 
       <!-- Map Display -->
-      <div id="map"></div>
+      <div id="map">
+        <!-- Map overlay with markers -->
+        <div class="map-overlay">
+          <div style="text-align: center; color: white; padding: 20px;">
+            <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 10px;"></i>
+            <h3 style="margin-bottom: 10px;">Dumaguete City Map</h3>
+            <p>Zip Code: 6200</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">Live driver locations shown below</p>
+          </div>
+        </div>
+        
+        <!-- Simulated map markers -->
+        <div class="map-marker driver" style="top: 40%; left: 30%;" title="Driver 1: Junrey Ramos"></div>
+        <div class="map-marker driver" style="top: 60%; left: 45%;" title="Driver 2: Maria Santos"></div>
+        <div class="map-marker driver" style="top: 35%; left: 65%;" title="Driver 3: Carlos Lim"></div>
+        <div class="map-marker pickup" style="top: 50%; left: 40%;" title="Pickup: Silliman University"></div>
+        <div class="map-marker destination" style="top: 55%; left: 70%;" title="Destination: Robinsons Place"></div>
+      </div>
 
       <!-- AI Hotspots Info -->
       <div class="ai-hotspots">
         <div class="hotspot-indicator"></div>
-        <span>AI Predictive Hotspots: More drivers in green zones</span>
+        <span>AI Predictive Hotspots in Dumaguete: More drivers in green zones</span>
       </div>
 
       <div class="quick-actions" style="margin-top: 20px;">
@@ -1834,7 +1935,7 @@
       <div class="voice-text" id="voiceText">Listening... Speak now</div>
       
       <p style="color: var(--text-muted); margin: 20px 0;">
-        Try saying: "Book ride to BGC" or "Send package to Makati"
+        Try saying: "Book ride to Robinsons" or "Send package to Bantayan"
       </p>
       
       <div class="voice-commands">
@@ -1855,34 +1956,45 @@
   <script>
     // Global variables
     let currentTab = 'booking';
-    let map;
-    let markers = [];
     let isVoiceListening = false;
     let selectedRideType = 'standard';
     let selectedPayment = 'gcash';
     let rideBooked = false;
     let deliveryBooked = false;
 
-    // Sample driver data
-    const drivers = [
-      { id: 1, name: "Rico Santos", lat: 14.5547, lng: 121.0244, rating: 4.8, type: "standard" },
-      { id: 2, name: "Miguel Reyes", lat: 14.5530, lng: 121.0200, rating: 4.9, type: "premium" },
-      { id: 3, name: "Carlos Lim", lat: 14.5565, lng: 121.0220, rating: 4.7, type: "electric" },
-      { id: 4, name: "Juan Dela Cruz", lat: 14.5520, lng: 121.0180, rating: 4.6, type: "standard" },
-      { id: 5, name: "Jose Santos", lat: 14.5580, lng: 121.0260, rating: 4.8, type: "premium" }
+    // Dumaguete driver data
+    const dumagueteDrivers = [
+      { id: 1, name: "Junrey Ramos", rating: 4.7, type: "standard", location: "Silliman Area" },
+      { id: 2, name: "Maria Santos", rating: 4.9, type: "premium", location: "City Proper" },
+      { id: 3, name: "Carlos Lim", rating: 4.8, type: "electric", location: "Bantayan" },
+      { id: 4, name: "Juan Dela Cruz", rating: 4.6, type: "standard", location: "Calindagan" },
+      { id: 5, name: "Jose Tan", rating: 4.7, type: "premium", location: "Daro" }
     ];
+
+    // Dumaguete locations with coordinates for map markers
+    const dumagueteLocations = {
+      "Silliman University": { x: 40, y: 50 },
+      "Robinsons Place Dumaguete": { x: 70, y: 55 },
+      "Dumaguete Port": { x: 75, y: 40 },
+      "Quezon Park": { x: 50, y: 45 },
+      "Sibulan Airport": { x: 85, y: 30 },
+      "Rizal Boulevard": { x: 80, y: 50 },
+      "Freedom Park": { x: 45, y: 60 },
+      "City Hall": { x: 55, y: 48 },
+      "Bantayan": { x: 65, y: 70 }
+    };
 
     // Initialize when DOM is loaded
     document.addEventListener('DOMContentLoaded', function() {
       initializeTheme();
       initializeTabs();
-      initializeMap();
       initializeRideSelection();
       initializePaymentSelection();
+      initializeLocationTags();
       setupEventListeners();
       
-      // Show initial status
-      showStatus('Ready to book your ride!', 'info');
+      // Show a welcome message
+      showStatus('Welcome to DumaTODA Dumaguete! Serving Zip Code 6200 and surrounding areas.', 'info');
     });
 
     // Theme Management
@@ -1902,13 +2014,13 @@
         icon.textContent = newTheme === 'dark' ? '🌙' : '☀️';
         text.textContent = newTheme === 'dark' ? 'Dark Mode' : 'Light Mode';
         
-        localStorage.setItem('dumatoda-theme', newTheme);
+        localStorage.setItem('dumatoda-dumaguete-theme', newTheme);
       }
       
       themeBtn.addEventListener('click', toggleTheme);
       
       // Load saved theme
-      const savedTheme = localStorage.getItem('dumatoda-theme');
+      const savedTheme = localStorage.getItem('dumatoda-dumaguete-theme');
       if (savedTheme) {
         body.setAttribute('data-theme', savedTheme);
         const icon = themeBtn.querySelector('.theme-icon');
@@ -1950,288 +2062,49 @@
           });
           
           e.target.classList.add('active');
+        });
+      });
+    }
+
+    // Location Tags
+    function initializeLocationTags() {
+      const locationTags = document.querySelectorAll('.location-tag');
+      
+      locationTags.forEach(tag => {
+        tag.addEventListener('click', function(e) {
+          const location = e.target.dataset.location;
           
-          // Update map based on tab
-          updateMapForTab(tabId);
+          // Update active tag
+          locationTags.forEach(t => {
+            t.classList.remove('active');
+          });
+          e.target.classList.add('active');
+          
+          // Set as pickup location
+          document.getElementById('pickup').value = location;
+          
+          // Suggest a destination
+          suggestDestination(location);
+          
+          showStatus(`Location set to ${location}`, 'success');
         });
       });
     }
 
-    // Map Initialization
-    function initializeMap() {
-      // Set initial center to Metro Manila
-      const metroManila = { lat: 14.5995, lng: 120.9842 };
+    function suggestDestination(pickup) {
+      const suggestions = {
+        "Silliman University": "Robinsons Place Dumaguete",
+        "Robinsons Place Dumaguete": "Silliman University",
+        "Dumaguete Port": "Quezon Park",
+        "Quezon Park": "Dumaguete Port",
+        "Sibulan Airport": "City Hall",
+        "Rizal Boulevard": "Freedom Park",
+        "Freedom Park": "Rizal Boulevard",
+        "City Hall": "Sibulan Airport"
+      };
       
-      // Create map
-      map = new google.maps.Map(document.getElementById('map'), {
-        center: metroManila,
-        zoom: 13,
-        styles: getMapStyle(),
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: false
-      });
-      
-      // Add user marker (simulated location)
-      const userMarker = new google.maps.Marker({
-        position: metroManila,
-        map: map,
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: 10,
-          fillColor: '#00B894',
-          fillOpacity: 1,
-          strokeColor: '#ffffff',
-          strokeWeight: 2
-        },
-        title: 'Your Location'
-      });
-      
-      // Add drivers
-      addDriverMarkers();
-      
-      // Add AI hotspots
-      addAIHotspots();
-      
-      // Setup map controls
-      setupMapControls();
-    }
-
-    function getMapStyle() {
-      const isDark = document.body.getAttribute('data-theme') === 'dark';
-      
-      return isDark ? [
-        { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
-        { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
-        { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
-        {
-          featureType: "administrative.locality",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#d59563" }]
-        },
-        {
-          featureType: "poi",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#d59563" }]
-        },
-        {
-          featureType: "poi.park",
-          elementType: "geometry",
-          stylers: [{ color: "#263c3f" }]
-        },
-        {
-          featureType: "poi.park",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#6b9a76" }]
-        },
-        {
-          featureType: "road",
-          elementType: "geometry",
-          stylers: [{ color: "#38414e" }]
-        },
-        {
-          featureType: "road",
-          elementType: "geometry.stroke",
-          stylers: [{ color: "#212a37" }]
-        },
-        {
-          featureType: "road",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#9ca5b3" }]
-        },
-        {
-          featureType: "road.highway",
-          elementType: "geometry",
-          stylers: [{ color: "#746855" }]
-        },
-        {
-          featureType: "road.highway",
-          elementType: "geometry.stroke",
-          stylers: [{ color: "#1f2835" }]
-        },
-        {
-          featureType: "road.highway",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#f3d19c" }]
-        },
-        {
-          featureType: "transit",
-          elementType: "geometry",
-          stylers: [{ color: "#2f3948" }]
-        },
-        {
-          featureType: "transit.station",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#d59563" }]
-        },
-        {
-          featureType: "water",
-          elementType: "geometry",
-          stylers: [{ color: "#17263c" }]
-        },
-        {
-          featureType: "water",
-          elementType: "labels.text.fill",
-          stylers: [{ color: "#515c6d" }]
-        },
-        {
-          featureType: "water",
-          elementType: "labels.text.stroke",
-          stylers: [{ color: "#17263c" }]
-        }
-      ] : [];
-    }
-
-    function addDriverMarkers() {
-      drivers.forEach(driver => {
-        const marker = new google.maps.Marker({
-          position: { lat: driver.lat, lng: driver.lng },
-          map: map,
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 8,
-            fillColor: getDriverColor(driver.type),
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 2
-          },
-          title: `${driver.name} (${driver.rating}★)`
-        });
-        
-        markers.push(marker);
-      });
-    }
-
-    function getDriverColor(type) {
-      switch(type) {
-        case 'premium': return '#FF6B35';
-        case 'electric': return '#22c55e';
-        case 'delivery': return '#3b82f6';
-        default: return '#00B894';
-      }
-    }
-
-    function addAIHotspots() {
-      // Simulate AI hotspots - areas with predicted high demand
-      const hotspots = [
-        { center: { lat: 14.5547, lng: 121.0244 }, radius: 500, intensity: 0.8 },
-        { center: { lat: 14.5600, lng: 121.0165 }, radius: 400, intensity: 0.6 },
-        { center: { lat: 14.5480, lng: 121.0190 }, radius: 600, intensity: 0.7 }
-      ];
-      
-      hotspots.forEach(hotspot => {
-        const circle = new google.maps.Circle({
-          strokeColor: '#00B894',
-          strokeOpacity: 0.3,
-          strokeWeight: 2,
-          fillColor: '#00B894',
-          fillOpacity: 0.1,
-          map: map,
-          center: hotspot.center,
-          radius: hotspot.radius
-        });
-      });
-    }
-
-    function setupMapControls() {
-      // Map type buttons
-      document.getElementById('mapStandard').addEventListener('click', function() {
-        setActiveMapBtn('mapStandard');
-        map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
-      });
-      
-      document.getElementById('mapTraffic').addEventListener('click', function() {
-        setActiveMapBtn('mapTraffic');
-        const trafficLayer = new google.maps.TrafficLayer();
-        trafficLayer.setMap(map);
-      });
-      
-      document.getElementById('mapSatellite').addEventListener('click', function() {
-        setActiveMapBtn('mapSatellite');
-        map.setMapTypeId(google.maps.MapTypeId.HYBRID);
-      });
-      
-      document.getElementById('mapPredictive').addEventListener('click', function() {
-        setActiveMapBtn('mapPredictive');
-        // Show AI predictive view (simulated)
-        showAIHeatmap();
-      });
-      
-      // Quick action buttons
-      document.getElementById('findNearby').addEventListener('click', findNearbyDrivers);
-      document.getElementById('estimateFare').addEventListener('click', estimateFare);
-      document.getElementById('setPickup').addEventListener('click', () => setLocationFromMap('pickup'));
-      document.getElementById('setDestination').addEventListener('click', () => setLocationFromMap('destination'));
-    }
-
-    function setActiveMapBtn(btnId) {
-      document.querySelectorAll('.map-btn').forEach(btn => {
-        btn.classList.remove('active');
-      });
-      document.getElementById(btnId).classList.add('active');
-    }
-
-    function showAIHeatmap() {
-      // Simulate AI heatmap by adding more visual indicators
-      showStatus('AI Predictive View: Showing high-demand areas', 'info');
-    }
-
-    function findNearbyDrivers() {
-      // Simulate finding nearby drivers
-      const pickup = document.getElementById('pickup').value || 'Current Location';
-      showStatus(`Finding drivers near ${pickup}...`, 'info');
-      
-      // Simulate AI matching
-      setTimeout(() => {
-        showStatus(`Found ${drivers.length} available drivers nearby`, 'success');
-      }, 1000);
-    }
-
-    function estimateFare() {
-      const pickup = document.getElementById('pickup').value;
-      const destination = document.getElementById('destination').value;
-      
-      if (!pickup || !destination) {
-        showStatus('Please enter pickup and destination locations', 'error');
-        return;
-      }
-      
-      const baseFare = 40;
-      const distanceFare = Math.floor(Math.random() * 100) + 50;
-      const totalFare = baseFare + distanceFare;
-      
-      showStatus(`Estimated fare: ₱${totalFare} (Base: ₱${baseFare} + Distance: ₱${distanceFare})`, 'success');
-    }
-
-    function setLocationFromMap(type) {
-      const center = map.getCenter();
-      const address = `Near ${center.lat().toFixed(4)}, ${center.lng().toFixed(4)}`;
-      
-      if (type === 'pickup') {
-        document.getElementById('pickup').value = address;
-      } else {
-        document.getElementById('destination').value = address;
-      }
-      
-      showStatus(`Location set as ${type === 'pickup' ? 'pickup' : 'destination'}`, 'success');
-    }
-
-    function updateMapForTab(tabId) {
-      // Adjust map view based on tab
-      switch(tabId) {
-        case 'tracking':
-          // Center on active ride
-          map.setZoom(15);
-          map.setCenter({ lat: 14.5547, lng: 121.0244 });
-          break;
-        case 'delivery':
-          // Show delivery areas
-          map.setZoom(12);
-          break;
-        default:
-          // Default view for booking
-          map.setZoom(13);
-          map.setCenter({ lat: 14.5995, lng: 120.9842 });
+      if (suggestions[pickup]) {
+        document.getElementById('destination').value = suggestions[pickup];
       }
     }
 
@@ -2251,7 +2124,7 @@
           
           selectedRideType = type;
           
-          // Update ride type in booking tab
+          // Update ride type display
           updateRideTypeDisplay(type);
         });
       });
@@ -2310,15 +2183,15 @@
     }
 
     function startVoiceRecognition() {
-      // This is a simulation - in a real app, you would use the Web Speech API
+      // This is a simulation
       const voiceText = document.getElementById('voiceText');
       const commands = [
-        "Book ride to BGC",
-        "Send package to Makati",
-        "Find nearby drivers",
+        "Book ride to Robinsons",
+        "Send package to Bantayan",
+        "Find nearby drivers in Dumaguete",
         "Cancel my ride",
         "Track my delivery",
-        "Set pickup as current location"
+        "Set pickup as Silliman University"
       ];
       
       // Simulate voice recognition
@@ -2380,34 +2253,48 @@
           showStatus('No active delivery to track', 'error');
         }
       } else if (command.includes("Set pickup")) {
-        document.getElementById('pickup').value = 'Current Location';
-        showStatus('Pickup set to current location', 'success');
+        if (command.includes("Silliman")) {
+          document.getElementById('pickup').value = 'Silliman University';
+          showStatus('Pickup set to Silliman University', 'success');
+        }
       }
     }
 
-    // Ride Booking
+    // Map Controls
     function setupEventListeners() {
-      // Book ride button
+      // Map type buttons
+      document.getElementById('mapStandard').addEventListener('click', function() {
+        setActiveMapBtn('mapStandard');
+        showStatus('Map view: Standard', 'info');
+      });
+      
+      document.getElementById('mapSatellite').addEventListener('click', function() {
+        setActiveMapBtn('mapSatellite');
+        showStatus('Map view: Satellite', 'info');
+      });
+      
+      document.getElementById('mapPredictive').addEventListener('click', function() {
+        setActiveMapBtn('mapPredictive');
+        showStatus('AI Predictive View: Showing high-demand areas in Dumaguete', 'info');
+      });
+      
+      // Quick action buttons
+      document.getElementById('findNearby').addEventListener('click', findNearbyDrivers);
+      document.getElementById('estimateFare').addEventListener('click', estimateFare);
+      document.getElementById('setPickup').addEventListener('click', () => setLocationFromMap('pickup'));
+      document.getElementById('setDestination').addEventListener('click', () => setLocationFromMap('destination'));
+      
+      // Ride booking buttons
       document.getElementById('bookBtn').addEventListener('click', bookRide);
-      
-      // Schedule ride button
       document.getElementById('scheduleBtn').addEventListener('click', scheduleRide);
-      
-      // Track ride button
       document.getElementById('trackBtn').addEventListener('click', () => {
         document.querySelector('[data-tab="tracking"]').click();
       });
-      
-      // Cancel ride button
       document.getElementById('cancelBtn').addEventListener('click', cancelRide);
       
-      // Book delivery button
+      // Delivery buttons
       document.getElementById('bookDeliveryBtn').addEventListener('click', bookDelivery);
-      
-      // Get quote button
       document.getElementById('getQuoteBtn').addEventListener('click', getDeliveryQuote);
-      
-      // Track delivery button
       document.getElementById('trackDeliveryBtn').addEventListener('click', () => {
         document.querySelector('[data-tab="tracking"]').click();
       });
@@ -2422,12 +2309,66 @@
       setupVoiceCommands();
     }
 
+    function setActiveMapBtn(btnId) {
+      document.querySelectorAll('.map-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(btnId).classList.add('active');
+    }
+
+    function findNearbyDrivers() {
+      // Simulate finding nearby drivers
+      const pickup = document.getElementById('pickup').value || 'Current Location';
+      showStatus(`Finding drivers near ${pickup} in Dumaguete...`, 'info');
+      
+      // Simulate AI matching
+      setTimeout(() => {
+        showStatus(`Found ${dumagueteDrivers.length} available drivers nearby in Dumaguete`, 'success');
+      }, 1000);
+    }
+
+    function estimateFare() {
+      const pickup = document.getElementById('pickup').value;
+      const destination = document.getElementById('destination').value;
+      
+      if (!pickup || !destination) {
+        showStatus('Please enter both pickup and destination locations', 'error');
+        return;
+      }
+      
+      // Dumaguete-specific fare calculation
+      const baseFare = 25;
+      const distanceFare = Math.floor(Math.random() * 55) + 20; // ₱20-₱75
+      const totalFare = baseFare + distanceFare;
+      
+      showStatus(`Estimated fare in Dumaguete: ₱${totalFare} (Base: ₱${baseFare} + Distance: ₱${distanceFare})`, 'success');
+    }
+
+    function setLocationFromMap(type) {
+      const locations = ["Silliman University", "Robinsons Place", "Dumaguete Port", "Quezon Park"];
+      const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+      
+      if (type === 'pickup') {
+        document.getElementById('pickup').value = randomLocation;
+      } else {
+        document.getElementById('destination').value = randomLocation;
+      }
+      
+      showStatus(`Location set as ${type}: ${randomLocation}`, 'success');
+    }
+
+    // Ride Booking Functions
     function bookRide() {
       const pickup = document.getElementById('pickup').value;
       const destination = document.getElementById('destination').value;
       
       if (!pickup || !destination) {
         showStatus('Please enter both pickup and destination locations', 'error');
+        return;
+      }
+      
+      if (pickup === destination) {
+        showStatus('Pickup and destination cannot be the same', 'error');
         return;
       }
       
@@ -2445,14 +2386,38 @@
         
         rideBooked = true;
         
+        // Update driver info based on selected ride type
+        const driver = dumagueteDrivers.find(d => d.type === selectedRideType) || dumagueteDrivers[0];
+        document.querySelector('.driver-avatar').textContent = driver.name.split(' ').map(n => n[0]).join('');
+        document.querySelector('.driver-details h4').textContent = driver.name;
+        document.querySelector('.driver-rating span').textContent = driver.rating;
+        
         // Update UI for tracking
         document.getElementById('trackBtn').style.display = 'inline-flex';
         
-        showStatus('✅ Ride booked successfully! Driver is on the way.', 'success');
+        showStatus('✅ Ride booked successfully in Dumaguete! Driver is on the way.', 'success');
         
-        // Update map to show driver location
-        updateMapForTab('tracking');
+        // Update map markers
+        updateMapMarkers(pickup, destination);
       }, 2000);
+    }
+
+    function updateMapMarkers(pickup, destination) {
+      // Update pickup and destination markers
+      const pickupMarker = document.querySelector('.map-marker.pickup');
+      const destinationMarker = document.querySelector('.map-marker.destination');
+      
+      if (dumagueteLocations[pickup]) {
+        pickupMarker.style.left = `${dumagueteLocations[pickup].x}%`;
+        pickupMarker.style.top = `${dumagueteLocations[pickup].y}%`;
+        pickupMarker.title = `Pickup: ${pickup}`;
+      }
+      
+      if (dumagueteLocations[destination]) {
+        destinationMarker.style.left = `${dumagueteLocations[destination].x}%`;
+        destinationMarker.style.top = `${dumagueteLocations[destination].y}%`;
+        destinationMarker.title = `Destination: ${destination}`;
+      }
     }
 
     function scheduleRide() {
@@ -2464,16 +2429,21 @@
         return;
       }
       
+      if (pickup === destination) {
+        showStatus('Pickup and destination cannot be the same', 'error');
+        return;
+      }
+      
       // Simulate scheduling
       const now = new Date();
       const scheduledTime = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
       const timeString = scheduledTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       
-      showStatus(`Ride scheduled for ${timeString}. We'll notify you 15 minutes before.`, 'success');
+      showStatus(`Ride scheduled for ${timeString} in Dumaguete. We'll notify you 15 minutes before.`, 'success');
     }
 
     function cancelRide() {
-      if (confirm('Are you sure you want to cancel this ride? Cancellation fee may apply.')) {
+      if (confirm('Are you sure you want to cancel this ride in Dumaguete? Cancellation fee may apply.')) {
         const rideResult = document.getElementById('rideResult');
         rideResult.classList.remove('show');
         
@@ -2488,7 +2458,12 @@
       const destination = document.getElementById('deliveryAddress').value;
       
       if (!pickup || !destination) {
-        showStatus('Please enter both pickup and delivery addresses', 'error');
+        showStatus('Please enter both pickup and delivery addresses in Dumaguete', 'error');
+        return;
+      }
+      
+      if (pickup === destination) {
+        showStatus('Pickup and delivery address cannot be the same', 'error');
         return;
       }
       
@@ -2498,7 +2473,7 @@
       
       deliveryBooked = true;
       
-      showStatus('✅ Delivery booked! Driver will arrive for pickup shortly.', 'success');
+      showStatus('✅ Delivery booked in Dumaguete! Driver will arrive for pickup shortly.', 'success');
     }
 
     function getDeliveryQuote() {
@@ -2508,68 +2483,68 @@
       const packageSize = document.getElementById('packageSize').value;
       
       if (!pickup || !destination) {
-        showStatus('Please enter both pickup and delivery addresses', 'error');
+        showStatus('Please enter both pickup and delivery addresses in Dumaguete', 'error');
         return;
       }
       
-      const basePrice = 50;
+      // Dumaguete-specific pricing
+      const basePrice = 40;
       const sizeMultiplier = { small: 1, medium: 1.5, large: 2 };
       const typeMultiplier = { document: 1, food: 1.2, electronics: 1.5, clothing: 1.1, other: 1.3 };
       
       const price = Math.round(basePrice * sizeMultiplier[packageSize] * typeMultiplier[packageType]);
       
-      showStatus(`Delivery quote: ₱${price} (Base: ₱${basePrice}, Size: ${packageSize}, Type: ${packageType})`, 'success');
+      showStatus(`Delivery quote in Dumaguete: ₱${price} (Base: ₱${basePrice}, Size: ${packageSize}, Type: ${packageType})`, 'success');
     }
 
     // Safety Functions
     function triggerSOS() {
-      if (confirm('Emergency SOS will notify police and your emergency contacts. Continue?')) {
-        showStatus('🚨 Emergency SOS activated! Authorities have been notified with your location.', 'error');
+      if (confirm('Emergency SOS will notify Dumaguete police and your emergency contacts. Continue?')) {
+        showStatus('🚨 Emergency SOS activated! Dumaguete authorities have been notified with your location.', 'error');
         
         // Simulate emergency response
         setTimeout(() => {
-          showStatus('Police have been dispatched to your location. Stay on the line.', 'error');
+          showStatus('Dumaguete police have been dispatched to your location. Stay on the line.', 'error');
         }, 2000);
       }
     }
 
     function shareRide() {
       const rideDetails = {
-        driver: 'Rico Santos',
+        driver: 'Junrey Ramos',
         plate: 'ABC 123',
-        eta: '5 minutes',
+        eta: '4 minutes',
         tracking: 'https://dumatoda.app/track/DT-789012'
       };
       
-      // In a real app, this would use the Web Share API
-      const shareText = `I'm on a DumaTODA ride with ${rideDetails.driver} (${rideDetails.plate}). ETA: ${rideDetails.eta}. Track me: ${rideDetails.tracking}`;
+      const shareText = `I'm on a DumaTODA ride in Dumaguete with ${rideDetails.driver} (${rideDetails.plate}). ETA: ${rideDetails.eta}. Track me: ${rideDetails.tracking}`;
       
       if (navigator.share) {
         navigator.share({
-          title: 'My DumaTODA Ride',
+          title: 'My DumaTODA Ride in Dumaguete',
           text: shareText,
           url: rideDetails.tracking
         });
       } else {
         // Fallback: copy to clipboard
         navigator.clipboard.writeText(shareText).then(() => {
-          showStatus('Ride tracking link copied to clipboard! Share it with your contacts.', 'success');
+          showStatus('Dumaguete ride tracking link copied to clipboard! Share it with your contacts.', 'success');
         });
       }
     }
 
     function callDriver() {
       // Simulate calling driver
-      showStatus('📞 Calling driver... Please wait for connection.', 'info');
+      showStatus('📞 Calling Dumaguete driver... Please wait for connection.', 'info');
       
       setTimeout(() => {
-        showStatus('Connected to driver. You can now speak.', 'success');
+        showStatus('Connected to driver in Dumaguete. You can now speak.', 'success');
       }, 1500);
     }
 
     function cancelTrip() {
-      if (confirm('Are you sure you want to cancel this trip? A cancellation fee may apply.')) {
-        showStatus('Trip cancelled. We hope to serve you better next time.', 'success');
+      if (confirm('Are you sure you want to cancel this trip in Dumaguete? A cancellation fee may apply.')) {
+        showStatus('Trip cancelled in Dumaguete. We hope to serve you better next time.', 'success');
         
         // Reset UI
         rideBooked = false;
@@ -2579,9 +2554,12 @@
 
     // Utility Functions
     function showStatus(message, type = 'error') {
-      const status = document.getElementById('status');
+      let status;
+      
       if (currentTab === 'delivery') {
         status = document.getElementById('deliveryStatus');
+      } else {
+        status = document.getElementById('status');
       }
       
       status.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
@@ -2594,17 +2572,6 @@
         }, 5000);
       }
     }
-
-    // Initialize the app
-    setTimeout(() => {
-      // Show a welcome message
-      showStatus('Welcome to DumaTODA! Enter your locations to book a ride.', 'info');
-      
-      // Simulate some initial activity on the map
-      setTimeout(() => {
-        showStatus('AI detected high demand in Makati area. Drivers being repositioned.', 'info');
-      }, 3000);
-    }, 1000);
   </script>
 </body>
 </html>
