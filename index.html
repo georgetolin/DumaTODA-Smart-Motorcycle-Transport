@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DumaTODA - Smart Motorcycle Transport</title>
+  <meta name="description" content="AI-powered motorcycle ride-hailing and delivery service. Ride Smart, Arrive Fast.">
+  
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Maps API -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDummyKey&libraries=places"></script>
+  
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --text-muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --warning: #eab308;
+      --info: #3b82f6;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.05);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --radius: 12px;
+      --transition: all 0.2s ease;
+      --primary: #00B894;
+      --primary-dark: #00a382;
+      --secondary: #FF6B35;
+      --duma-green: #00B894;
+      --duma-orange: #FF6B35;
+      --duma-glow: rgba(0, 184, 148, 0.3);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --danger: #dc2626;
+      --warning: #ca8a04;
+      --info: #2563eb;
+      --border: rgba(0, 0, 0, 0.1);
+      --border-light: rgba(0, 0, 0, 0.05);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+      --primary: #00B894;
+      --primary-dark: #00a382;
+      --secondary: #FF6B35;
+      --duma-green: #00B894;
+      --duma-orange: #FF6B35;
+      --duma-glow: rgba(0, 184, 148, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 24px;
+    }
+
+    @media (max-width: 1200px) {
+      .app {
+        grid-template-columns: 1fr;
+        max-width: 1000px;
+      }
+      
+      .map-container {
+        order: -1;
+        margin-bottom: 24px;
+      }
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .main-container {
+        grid-template-rows: auto;
+      }
+      
+      .app {
+        padding: 10px;
+        gap: 16px;
+      }
+    }
+
+    .booking-container, .ride-details-container {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .booking-container, .ride-details-container {
+        padding: 20px;
+      }
+    }
+
+    .ride-details-container {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(34, 197, 94, 0.02));
+      border-left: 4px solid var(--duma-green);
+    }
+
+    .map-container {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 600px;
+    }
+
+    /* ===== DUMA TODO LOGO & BRANDING ===== */
+    .duma-logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .duma-logo {
+      font-family: 'Arial Black', 'Segoe UI', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px var(--duma-glow);
+      letter-spacing: -0.5px;
+      position: relative;
+      padding-right: 5px;
+    }
+
+    .duma-logo::after {
+      content: "TODA";
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--duma-orange), #FF4500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .duma-tagline {
+      font-size: 0.9rem;
+      color: var(--duma-orange);
+      font-weight: 600;
+      margin-left: 5px;
+      opacity: 0.9;
+    }
+
+    .duma-icon {
+      color: var(--duma-green);
+      font-size: 1.8rem;
+      margin-right: 5px;
+    }
+
+    .duma-badge {
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .duma-watermark {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      opacity: 0.05;
+      font-size: 8rem;
+      font-weight: 900;
+      color: var(--duma-green);
+      pointer-events: none;
+      z-index: -1;
+      user-select: none;
+    }
+
+    .duma-footer {
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .duma-footer strong {
+      color: var(--duma-orange);
+      font-weight: 700;
+    }
+
+    /* ===== HEADER STYLES ===== */
+    .header {
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        margin-bottom: 20px;
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 700px;
+    }
+
+    .ai-badge {
+      background: linear-gradient(135deg, var(--info), var(--accent));
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .ai-badge {
+        display: block;
+        margin: 8px 0 0 0;
+        width: fit-content;
+      }
+    }
+
+    .theme-toggle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      background: var(--border-light);
+      border-color: var(--accent);
+    }
+
+    /* ===== TABS ===== */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      
+      .tabs {
+        justify-content: center;
+      }
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      color: white;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--border-light);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== INPUT GROUPS ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .required::after {
+      content: "*";
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    input, select, textarea {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--duma-green);
+      box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.1);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    /* ===== RIDE TYPE SELECTION ===== */
+    .ride-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 768px) {
+      .ride-type-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ride-type-card {
+      background: var(--border-light);
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .ride-type-card:hover {
+      background: var(--border);
+      transform: translateY(-2px);
+    }
+
+    .ride-type-card.selected {
+      border-color: var(--duma-green);
+      background: linear-gradient(135deg, rgba(0, 184, 148, 0.1), rgba(0, 184, 148, 0.05));
+    }
+
+    .ride-type-icon {
+      font-size: 2rem;
+      color: var(--duma-green);
+    }
+
+    .ride-type-icon.premium {
+      color: var(--warning);
+    }
+
+    .ride-type-icon.electric {
+      color: var(--accent);
+    }
+
+    .ride-type-icon.delivery {
+      color: var(--info);
+    }
+
+    .ride-type-details h3 {
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+    }
+
+    .ride-type-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--duma-green);
+      margin-top: 5px;
+    }
+
+    .ride-type-estimate {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ===== ACTIONS BUTTONS ===== */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      .actions {
+        margin-top: 24px;
+      }
+    }
+
+    button {
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      button {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+      }
+      
+      .actions {
+        flex-direction: column;
+      }
+      
+      .actions button {
+        width: 100%;
+      }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      color: white;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-dark), #ff5500);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-light);
+      border-color: var(--text-muted);
+    }
+
+    .btn-voice {
+      background: var(--info);
+      color: white;
+    }
+
+    .btn-voice:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    /* ===== RIDE DETAILS RESULTS ===== */
+    .result {
+      margin-top: 32px;
+      padding: 24px;
+      background: var(--border-light);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .result-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-item {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .result-item h3 {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--duma-green);
+    }
+
+    .result-item.driver {
+      border-left: 4px solid var(--info);
+    }
+
+    .result-item.price {
+      border-left: 4px solid var(--warning);
+    }
+
+    .result-item.eta {
+      border-left: 4px solid var(--accent);
+    }
+
+    .result-item.distance {
+      border-left: 4px solid var(--duma-orange);
+    }
+
+    .driver-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .driver-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      font-weight: bold;
+    }
+
+    .driver-details h4 {
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+    }
+
+    .driver-rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--warning);
+    }
+
+    /* ===== STATUS MESSAGES ===== */
+    .status {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      color: var(--accent);
+    }
+
+    .status.warning {
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid rgba(234, 179, 8, 0.2);
+      color: var(--warning);
+    }
+
+    .status.error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    .status.info {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: var(--info);
+    }
+
+    /* ===== MAP STYLES ===== */
+    #map {
+      flex: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 400px;
+    }
+
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .map-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .map-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .map-btn {
+      padding: 8px 16px;
+      background: var(--border);
+      border: none;
+      border-radius: 6px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-btn:hover {
+      background: var(--border-light);
+    }
+
+    .map-btn.active {
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      color: white;
+    }
+
+    .ai-hotspots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--border-light);
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+
+    .hotspot-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--duma-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 184, 148, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 184, 148, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 184, 148, 0); }
+    }
+
+    /* ===== SAFETY FEATURES ===== */
+    .safety-features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 768px) {
+      .safety-features {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .safety-card {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(34, 197, 94, 0.05));
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .safety-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .safety-icon {
+      font-size: 2rem;
+      color: var(--duma-green);
+      margin-bottom: 10px;
+    }
+
+    .safety-icon.sos {
+      color: var(--danger);
+    }
+
+    .safety-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .safety-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ===== VOICE COMMAND MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      display: none;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 40px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .voice-animation {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 30px 0;
+      height: 40px;
+      align-items: flex-end;
+    }
+
+    .voice-bar {
+      width: 8px;
+      background: var(--duma-green);
+      border-radius: 4px;
+      animation: voicePulse 1.2s ease-in-out infinite;
+    }
+
+    .voice-bar:nth-child(2) { animation-delay: 0.1s; }
+    .voice-bar:nth-child(3) { animation-delay: 0.2s; }
+    .voice-bar:nth-child(4) { animation-delay: 0.3s; }
+    .voice-bar:nth-child(5) { animation-delay: 0.4s; }
+
+    @keyframes voicePulse {
+      0%, 100% { height: 10px; }
+      50% { height: 40px; }
+    }
+
+    .voice-text {
+      font-size: 1.2rem;
+      margin: 20px 0;
+      min-height: 30px;
+      color: var(--duma-green);
+    }
+
+    .voice-commands {
+      margin-top: 20px;
+      padding: 15px;
+      background: var(--border-light);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ===== LOADING STATES ===== */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--duma-green);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ===== QUICK ACTIONS ===== */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-btn {
+      padding: 10px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-align: center;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quick-btn:hover {
+      background: var(--border-light);
+      border-color: var(--duma-green);
+    }
+
+    /* ===== TRACKING SECTION ===== */
+    .tracking-status {
+      margin: 20px 0;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(0, 184, 148, 0.1), rgba(255, 107, 53, 0.05));
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .status-steps {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+      position: relative;
+    }
+
+    .status-steps::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--border);
+      z-index: 1;
+    }
+
+    .status-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      transition: var(--transition);
+    }
+
+    .step-dot.active {
+      background: linear-gradient(135deg, var(--duma-green), var(--duma-orange));
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .step-dot.completed {
+      background: var(--duma-green);
+      color: white;
+    }
+
+    .step-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .step-label.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ===== FOOTER TIPS ===== */
+    .footer {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .tip {
+      background: linear-gradient(135deg, rgba(0, 184, 148, 0.05), rgba(255, 107, 53, 0.02));
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid var(--duma-green);
+    }
+
+    .tip strong {
+      color: var(--duma-green);
+    }
+
+    .input-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      opacity: 0.8;
+    }
+
+    /* ===== MOBILE-SPECIFIC FIXES ===== */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .booking-container, .ride-details-container {
+        padding: 15px;
+      }
+      
+      .result-grid, .ride-type-grid, .safety-features {
+        grid-template-columns: 1fr;
+      }
+      
+      .result-item, .ride-type-card, .safety-card {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    /* ===== ENSURE CONTENT DOESN'T OVERFLOW ===== */
+    .tab-content {
+      overflow-x: hidden;
+    }
+
+    /* ===== IMPROVE TOUCH TARGETS ON MOBILE ===== */
+    @media (max-width: 768px) {
+      input, select, button {
+        min-height: 44px;
+      }
+    }
+
+    /* ===== PAYMENT OPTIONS ===== */
+    .payment-options {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+
+    .payment-option {
+      flex: 1;
+      min-width: 100px;
+      padding: 15px;
+      background: var(--border-light);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .payment-option:hover {
+      background: var(--border);
+    }
+
+    .payment-option.selected {
+      border-color: var(--duma-green);
+      background: linear-gradient(135deg, rgba(0, 184, 148, 0.1), rgba(0, 184, 148, 0.05));
+    }
+
+    .payment-icon {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      color: var(--duma-green);
+    }
+
+    .payment-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* ===== AI MATCHING STATUS ===== */
+    .ai-matching {
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(0, 184, 148, 0.1), rgba(255, 107, 53, 0.05));
+      border-radius: var(--radius);
+      margin: 20px 0;
+      text-align: center;
+      display: none;
+    }
+
+    .ai-matching.show {
+      display: block;
+    }
+
+    .ai-message {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--duma-green);
+    }
+
+    .matching-animation {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 40px;
+    }
+
+    .matching-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--duma-green);
+      animation: matching 1.5s ease-in-out infinite;
+    }
+
+    .matching-dot:nth-child(1) { left: 0; animation-delay: 0s; }
+    .matching-dot:nth-child(2) { left: 20px; animation-delay: 0.2s; }
+    .matching-dot:nth-child(3) { left: 40px; animation-delay: 0.4s; }
+    .matching-dot:nth-child(4) { left: 60px; animation-delay: 0.6s; }
+    .matching-dot:nth-child(5) { left: 80px; animation-delay: 0.8s; }
+
+    @keyframes matching {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <!-- Duma TODO Watermark -->
+  <div class="duma-watermark">DUMA TODO</div>
+  
+  <div class="app">
+    <!-- Left Column: Main Content -->
+    <div class="main-container">
+      <!-- Duma TODO Header -->
+      <div class="duma-logo-container">
+        <div>
+          <div class="duma-logo">Duma</div>
+          <div class="duma-tagline">Ride Smart, Arrive Fast</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="booking">
+          <i class="fas fa-motorcycle duma-icon"></i> Book Ride
+        </button>
+        <button class="tab-btn" data-tab="tracking">
+          <i class="fas fa-map-marker-alt duma-icon"></i> Track Ride
+        </button>
+        <button class="tab-btn" data-tab="delivery">
+          <i class="fas fa-box duma-icon"></i> Send Package
+        </button>
+      </div>
+
+      <!-- Booking Tab -->
+      <div class="tab-content active" id="booking-tab">
+        <div class="booking-container">
+          <div class="header">
+            <div class="top-bar">
+              <div>
+                <h1>Book Your Ride <span class="duma-badge"><i class="fas fa-bolt"></i> AI-Powered</span></h1>
+                <p class="subtitle">Get matched with the nearest available driver using our AI matching system</p>
+              </div>
+              <button class="theme-toggle" id="themeBtn">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark Mode</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Location Inputs -->
+          <div class="grid">
+            <div class="input-group">
+              <label for="pickup" class="required"><i class="fas fa-map-marker-alt"></i> Pickup Location</label>
+              <input 
+                type="text" 
+                id="pickup" 
+                placeholder="Enter pickup address"
+                value="Makati City, Metro Manila"
+              >
+              <div class="input-hint">Click microphone icon for voice input</div>
+            </div>
+            
+            <div class="input-group">
+              <label for="destination" class="required"><i class="fas fa-flag-checkered"></i> Destination</label>
+              <input 
+                type="text" 
+                id="destination" 
+                placeholder="Where are you going?"
+                value="Bonifacio Global City, Taguig"
+              >
+              <div class="input-hint">AI suggests popular destinations</div>
+            </div>
+          </div>
+
+          <!-- Voice Command Button -->
+          <div style="text-align: center; margin: 20px 0;">
+            <button class="btn-voice" id="voiceBtn">
+              <i class="fas fa-microphone"></i> Use Voice Command
+            </button>
+          </div>
+
+          <!-- Ride Type Selection -->
+          <h3 style="margin: 20px 0 10px 0;">Select Ride Type</h3>
+          <div class="ride-type-grid">
+            <div class="ride-type-card selected" data-type="standard">
+              <div class="ride-type-icon">
+                <i class="fas fa-motorcycle"></i>
+              </div>
+              <div class="ride-type-details">
+                <h3>Standard Bike</h3>
+                <p>Clean helmet provided</p>
+                <div class="ride-type-price">₱80 - ₱150</div>
+                <div class="ride-type-estimate">ETA: 5-8 min</div>
+              </div>
+            </div>
+            
+            <div class="ride-type-card" data-type="premium">
+              <div class="ride-type-icon premium">
+                <i class="fas fa-crown"></i>
+              </div>
+              <div class="ride-type-details">
+                <h3>Premium Bike</h3>
+                <p>Experienced driver, newer bike</p>
+                <div class="ride-type-price">₱120 - ₱200</div>
+                <div class="ride-type-estimate">ETA: 3-6 min</div>
+              </div>
+            </div>
+            
+            <div class="ride-type-card" data-type="electric">
+              <div class="ride-type-icon electric">
+                <i class="fas fa-leaf"></i>
+              </div>
+              <div class="ride-type-details">
+                <h3>Eco Bike ⚡</h3>
+                <p>Electric motorcycle</p>
+                <div class="ride-type-price">₱90 - ₱180</div>
+                <div class="ride-type-estimate">ETA: 4-7 min</div>
+              </div>
+            </div>
+            
+            <div class="ride-type-card" data-type="delivery">
+              <div class="ride-type-icon delivery">
+                <i class="fas fa-box"></i>
+              </div>
+              <div class="ride-type-details">
+                <h3>Send Package</h3>
+                <p>Door-to-door delivery</p>
+                <div class="ride-type-price">₱50 - ₱120</div>
+                <div class="ride-type-estimate">Same-day delivery</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Options -->
+          <h3 style="margin: 20px 0 10px 0;">Payment Method</h3>
+          <div class="payment-options">
+            <div class="payment-option selected" data-payment="gcash">
+              <div class="payment-icon">
+                <i class="fas fa-mobile-alt"></i>
+              </div>
+              <div class="payment-name">GCash</div>
+            </div>
+            <div class="payment-option" data-payment="maya">
+              <div class="payment-icon">
+                <i class="fas fa-wallet"></i>
+              </div>
+              <div class="payment-name">Maya</div>
+            </div>
+            <div class="payment-option" data-payment="card">
+              <div class="payment-icon">
+                <i class="fas fa-credit-card"></i>
+              </div>
+              <div class="payment-name">Card</div>
+            </div>
+            <div class="payment-option" data-payment="cash">
+              <div class="payment-icon">
+                <i class="fas fa-money-bill-wave"></i>
+              </div>
+              <div class="payment-name">Cash</div>
+            </div>
+          </div>
+
+          <!-- AI Matching Status -->
+          <div class="ai-matching" id="aiMatching">
+            <div class="ai-message">
+              <i class="fas fa-robot duma-icon"></i> AI is finding the best driver for you...
+            </div>
+            <div class="matching-animation">
+              <div class="matching-dot"></div>
+              <div class="matching-dot"></div>
+              <div class="matching-dot"></div>
+              <div class="matching-dot"></div>
+              <div class="matching-dot"></div>
+            </div>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">
+              Predictive matching reduces wait time by 50%
+            </p>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="bookBtn">
+              <i class="fas fa-bolt"></i> Book Ride Now
+            </button>
+            <button class="btn-secondary" id="scheduleBtn">
+              <i class="fas fa-clock"></i> Schedule Later
+            </button>
+          </div>
+
+          <!-- Ride Results -->
+          <div class="result" id="rideResult">
+            <div class="result-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h2 style="font-size: 1.4rem;">Your Ride is Confirmed!</h2>
+              <div class="duma-badge" style="font-size: 0.9rem;">
+                <i class="fas fa-check-circle"></i> BOOKED
+              </div>
+            </div>
+
+            <div class="result-grid">
+              <div class="result-item driver">
+                <h3>Your Driver</h3>
+                <div class="driver-info">
+                  <div class="driver-avatar">RS</div>
+                  <div class="driver-details">
+                    <h4>Rico Santos</h4>
+                    <div class="driver-rating">
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star-half-alt"></i>
+                      <span style="margin-left: 5px;">4.8</span>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
+                      Bike: Honda Beat • ABC 123
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="result-item price">
+                <h3>Fare Estimate</h3>
+                <div class="result-value">₱145</div>
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
+                  Includes insurance and service fee
+                </div>
+              </div>
+              
+              <div class="result-item eta">
+                <h3>Arrival Time</h3>
+                <div class="result-value">5 min</div>
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
+                  Driver is 1.2 km away
+                </div>
+              </div>
+              
+              <div class="result-item distance">
+                <h3>Distance</h3>
+                <div class="result-value">8.5 km</div>
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
+                  Approximately 22 min travel time
+                </div>
+              </div>
+            </div>
+
+            <!-- Safety Features -->
+            <h3 style="margin: 25px 0 15px 0;">Safety Features</h3>
+            <div class="safety-features">
+              <div class="safety-card">
+                <div class="safety-icon">
+                  <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="safety-title">Ride Insured</div>
+                <div class="safety-desc">₱100,000 insurance coverage</div>
+              </div>
+              <div class="safety-card">
+                <div class="safety-icon sos">
+                  <i class="fas fa-phone-alt"></i>
+                </div>
+                <div class="safety-title">Emergency SOS</div>
+                <div class="safety-desc">One-tap emergency contact</div>
+              </div>
+              <div class="safety-card">
+                <div class="safety-icon">
+                  <i class="fas fa-helmet-safety"></i>
+                </div>
+                <div class="safety-title">Helmet Check</div>
+                <div class="safety-desc">AI verifies helmet use</div>
+              </div>
+              <div class="safety-card">
+                <div class="safety-icon">
+                  <i class="fas fa-share-alt"></i>
+                </div>
+                <div class="safety-title">Share Ride</div>
+                <div class="safety-desc">Real-time location sharing</div>
+              </div>
+            </div>
+
+            <div class="actions" style="margin-top: 25px;">
+              <button class="btn-primary" id="trackBtn">
+                <i class="fas fa-map-marker-alt"></i> Track Ride on Map
+              </button>
+              <button class="btn-secondary" id="cancelBtn">
+                <i class="fas fa-times-circle"></i> Cancel Ride
+              </button>
+            </div>
+          </div>
+
+          <div class="status" id="status"></div>
+
+          <div class="footer">
+            <div class="tip">
+              <p><strong><i class="fas fa-lightbulb duma-icon"></i> DumaTODA Tip:</strong></p>
+              <p>• Use voice commands for faster booking<br>
+              • Eco Bikes reduce carbon emissions by 65%<br>
+              • Premium riders have 4.5+ star ratings<br>
+              • Share your ride with family for safety</p>
+            </div>
+            <div class="duma-footer">
+              <p><strong>DumaTODA - Ride Smart, Arrive Fast</strong><br>
+              <span style="font-size: 0.8rem; opacity: 0.7;">
+                AI-powered motorcycle transport | 99.999% safety record | Metro Manila
+              </span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tracking Tab -->
+      <div class="tab-content" id="tracking-tab">
+        <div class="ride-details-container">
+          <div class="header">
+            <h1>Live Ride Tracking <span class="duma-badge"><i class="fas fa-satellite"></i> LIVE</span></h1>
+            <p class="subtitle">Real-time tracking of your ride with AI-powered route optimization</p>
+          </div>
+
+          <!-- Tracking Status Steps -->
+          <div class="tracking-status">
+            <div class="status-steps">
+              <div class="status-step">
+                <div class="step-dot completed">
+                  <i class="fas fa-check"></i>
+                </div>
+                <div class="step-label completed">Booked</div>
+              </div>
+              <div class="status-step">
+                <div class="step-dot completed">
+                  <i class="fas fa-user-check"></i>
+                </div>
+                <div class="step-label completed">Matched</div>
+              </div>
+              <div class="status-step">
+                <div class="step-dot active">
+                  <i class="fas fa-motorcycle"></i>
+                </div>
+                <div class="step-label active">Pickup</div>
+              </div>
+              <div class="status-step">
+                <div class="step-dot">
+                  <i class="fas fa-road"></i>
+                </div>
+                <div class="step-label">On Trip</div>
+              </div>
+              <div class="status-step">
+                <div class="step-dot">
+                  <i class="fas fa-flag-checkered"></i>
+                </div>
+                <div class="step-label">Complete</div>
+              </div>
+            </div>
+
+            <!-- Driver Info -->
+            <div style="text-align: center; padding: 20px;">
+              <div style="display: inline-block; text-align: left;">
+                <h3 style="margin-bottom: 10px;">Driver En Route</h3>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                  <div class="driver-avatar" style="width: 50px; height: 50px; font-size: 1.2rem;">RS</div>
+                  <div>
+                    <div style="font-weight: 600; font-size: 1.1rem;">Rico Santos</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">
+                      <i class="fas fa-motorcycle"></i> Honda Beat • ABC 123
+                    </div>
+                    <div class="driver-rating" style="margin-top: 5px;">
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star-half-alt"></i>
+                      <span style="margin-left: 5px;">4.8 (500+ rides)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trip Details -->
+          <div class="result-grid" style="margin-top: 20px;">
+            <div class="result-item">
+              <h3>Time to Pickup</h3>
+              <div class="result-value">3 min</div>
+            </div>
+            <div class="result-item">
+              <h3>Distance to You</h3>
+              <div class="result-value">1.2 km</div>
+            </div>
+            <div class="result-item">
+              <h3>Travel Time</h3>
+              <div class="result-value">22 min</div>
+            </div>
+            <div class="result-item">
+              <h3>Total Distance</h3>
+              <div class="result-value">8.5 km</div>
+            </div>
+          </div>
+
+          <!-- Safety Actions -->
+          <h3 style="margin: 25px 0 15px 0;">Safety & Actions</h3>
+          <div class="quick-actions">
+            <button class="quick-btn" id="sosBtn">
+              <i class="fas fa-phone-alt" style="color: var(--danger);"></i> Emergency SOS
+            </button>
+            <button class="quick-btn" id="shareBtn">
+              <i class="fas fa-share-alt" style="color: var(--info);"></i> Share Ride
+            </button>
+            <button class="quick-btn" id="callBtn">
+              <i class="fas fa-phone" style="color: var(--duma-green);"></i> Call Driver
+            </button>
+            <button class="quick-btn" id="cancelTripBtn">
+              <i class="fas fa-times-circle" style="color: var(--danger);"></i> Cancel Trip
+            </button>
+          </div>
+
+          <div class="footer" style="margin-top: 30px;">
+            <div class="tip">
+              <p><strong><i class="fas fa-exclamation-triangle duma-icon"></i> Safety First:</strong></p>
+              <p>• Verify driver details before boarding<br>
+              • Always wear the provided helmet<br>
+              • Share your trip with trusted contacts<br>
+              • Use SOS button for emergencies</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery Tab -->
+      <div class="tab-content" id="delivery-tab">
+        <div class="booking-container">
+          <div class="header">
+            <h1>Send a Package <span class="duma-badge"><i class="fas fa-shipping-fast"></i> SAME-DAY</span></h1>
+            <p class="subtitle">Door-to-door package delivery with real-time tracking</p>
+          </div>
+
+          <div class="grid">
+            <div class="input-group">
+              <label for="pickupAddress" class="required"><i class="fas fa-map-marker-alt"></i> Pickup Address</label>
+              <input 
+                type="text" 
+                id="pickupAddress" 
+                placeholder="Where to pick up the package?"
+                value="Makati City, Metro Manila"
+              >
+            </div>
+            
+            <div class="input-group">
+              <label for="deliveryAddress" class="required"><i class="fas fa-flag-checkered"></i> Delivery Address</label>
+              <input 
+                type="text" 
+                id="deliveryAddress" 
+                placeholder="Where to deliver?"
+                value="Quezon City, Metro Manila"
+              >
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="input-group">
+              <label for="packageType"><i class="fas fa-box"></i> Package Type</label>
+              <select id="packageType">
+                <option value="document">Documents</option>
+                <option value="food" selected>Food</option>
+                <option value="electronics">Electronics</option>
+                <option value="clothing">Clothing</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            
+            <div class="input-group">
+              <label for="packageSize"><i class="fas fa-ruler-combined"></i> Package Size</label>
+              <select id="packageSize">
+                <option value="small">Small (up to 1kg)</option>
+                <option value="medium" selected>Medium (1-5kg)</option>
+                <option value="large">Large (5-10kg)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group" style="margin-top: 20px;">
+            <label for="instructions"><i class="fas fa-sticky-note"></i> Special Instructions</label>
+            <textarea 
+              id="instructions" 
+              rows="3" 
+              placeholder="Any special instructions for the driver?"
+            >Fragile - Handle with care</textarea>
+          </div>
+
+          <!-- Delivery Options -->
+          <h3 style="margin: 25px 0 15px 0;">Delivery Options</h3>
+          <div class="ride-type-grid">
+            <div class="ride-type-card selected" data-delivery="standard">
+              <div class="ride-type-icon">
+                <i class="fas fa-shipping-fast"></i>
+              </div>
+              <div class="ride-type-details">
+                <h3>Standard Delivery</h3>
+                <p>Within 3 hours</p>
+                <div class="ride-type-price">₱80 - ₱150</div>
+                <div class="ride-type-estimate">3-hour delivery window</div>
+              </div>
+            </div>
+            
+            <div class="ride-type-card" data-delivery="express">
+              <div class="ride-type-icon premium">
+                <i class="fas fa-bolt"></i>
+              </div>
+              <div class="ride-type-details">
+                <h3>Express Delivery</h3>
+                <p>Within 1 hour</p>
+                <div class="ride-type-price">₱150 - ₱250</div>
+                <div class="ride-type-estimate">1-hour delivery window</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delivery Results -->
+          <div class="result" id="deliveryResult" style="display: none;">
+            <div class="result-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h2 style="font-size: 1.4rem;">Delivery Booked!</h2>
+              <div class="duma-badge" style="font-size: 0.9rem;">
+                <i class="fas fa-check-circle"></i> CONFIRMED
+              </div>
+            </div>
+
+            <div class="result-grid">
+              <div class="result-item">
+                <h3>Delivery ID</h3>
+                <div class="result-value">DT-789012</div>
+              </div>
+              <div class="result-item">
+                <h3>Estimated Cost</h3>
+                <div class="result-value">₱120</div>
+              </div>
+              <div class="result-item">
+                <h3>Pickup Time</h3>
+                <div class="result-value">15-20 min</div>
+              </div>
+              <div class="result-item">
+                <h3>Delivery Time</h3>
+                <div class="result-value">2-3 hours</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: var(--border-light); border-radius: 8px;">
+              <h4 style="margin-bottom: 10px;">Tracking Information</h4>
+              <p style="font-size: 0.9rem;">
+                Your driver will arrive shortly for pickup. You can track the delivery in real-time.
+                A photo confirmation will be sent upon delivery.
+              </p>
+            </div>
+
+            <div class="actions" style="margin-top: 25px;">
+              <button class="btn-primary" id="trackDeliveryBtn">
+                <i class="fas fa-map-marker-alt"></i> Track Delivery
+              </button>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top: 30px;">
+            <button class="btn-primary" id="bookDeliveryBtn">
+              <i class="fas fa-box"></i> Book Delivery
+            </button>
+            <button class="btn-secondary" id="getQuoteBtn">
+              <i class="fas fa-calculator"></i> Get Quote
+            </button>
+          </div>
+
+          <div class="status" id="deliveryStatus"></div>
+
+          <div class="footer" style="margin-top: 30px;">
+            <div class="tip">
+              <p><strong><i class="fas fa-info-circle duma-icon"></i> Delivery Guidelines:</strong></p>
+              <p>• Maximum package weight: 10kg<br>
+              • Insurance coverage: ₱5,000 per delivery<br>
+              • Photo confirmation upon delivery<br>
+              • Real-time tracking available</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Map -->
+    <div class="map-container">
+      <div class="map-header">
+        <div class="map-title">
+          <i class="fas fa-map duma-icon"></i> Live Map
+          <span class="duma-badge" style="font-size: 0.7rem; margin-left: 8px;">AI</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="mapStatus" style="font-size: 0.9rem; color: var(--duma-green);">
+            <i class="fas fa-circle" style="font-size: 0.7rem;"></i> AI Hotspots Active
+          </span>
+        </div>
+      </div>
+
+      <div class="map-controls">
+        <button class="map-btn active" id="mapStandard">
+          <i class="fas fa-road"></i> Standard
+        </button>
+        <button class="map-btn" id="mapTraffic">
+          <i class="fas fa-traffic-light"></i> Traffic
+        </button>
+        <button class="map-btn" id="mapSatellite">
+          <i class="fas fa-satellite"></i> Satellite
+        </button>
+        <button class="map-btn" id="mapPredictive">
+          <i class="fas fa-robot"></i> AI View
+        </button>
+      </div>
+
+      <!-- Map Display -->
+      <div id="map"></div>
+
+      <!-- AI Hotspots Info -->
+      <div class="ai-hotspots">
+        <div class="hotspot-indicator"></div>
+        <span>AI Predictive Hotspots: More drivers in green zones</span>
+      </div>
+
+      <div class="quick-actions" style="margin-top: 20px;">
+        <button class="quick-btn" id="findNearby">
+          <i class="fas fa-crosshairs"></i> Find Nearby Drivers
+        </button>
+        <button class="quick-btn" id="estimateFare">
+          <i class="fas fa-calculator"></i> Estimate Fare
+        </button>
+        <button class="quick-btn" id="setPickup">
+          <i class="fas fa-map-pin"></i> Set as Pickup
+        </button>
+        <button class="quick-btn" id="setDestination">
+          <i class="fas fa-flag"></i> Set as Destination
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice Command Modal -->
+  <div class="modal-overlay" id="voiceModal">
+    <div class="modal-content">
+      <h2 style="margin-bottom: 20px;"><i class="fas fa-microphone duma-icon"></i> Voice Command</h2>
+      
+      <div class="voice-animation">
+        <div class="voice-bar"></div>
+        <div class="voice-bar"></div>
+        <div class="voice-bar"></div>
+        <div class="voice-bar"></div>
+        <div class="voice-bar"></div>
+      </div>
+      
+      <div class="voice-text" id="voiceText">Listening... Speak now</div>
+      
+      <p style="color: var(--text-muted); margin: 20px 0;">
+        Try saying: "Book ride to BGC" or "Send package to Makati"
+      </p>
+      
+      <div class="voice-commands">
+        <p><strong>Available Commands:</strong></p>
+        <p>"Book ride to [destination]"<br>
+        "Send package to [address]"<br>
+        "Find nearby drivers"<br>
+        "Cancel my ride"<br>
+        "Track my delivery"</p>
+      </div>
+      
+      <button class="btn-primary" id="stopListeningBtn" style="margin-top: 20px; width: 100%;">
+        <i class="fas fa-stop"></i> Stop Listening
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let currentTab = 'booking';
+    let map;
+    let markers = [];
+    let isVoiceListening = false;
+    let selectedRideType = 'standard';
+    let selectedPayment = 'gcash';
+    let rideBooked = false;
+    let deliveryBooked = false;
+
+    // Sample driver data
+    const drivers = [
+      { id: 1, name: "Rico Santos", lat: 14.5547, lng: 121.0244, rating: 4.8, type: "standard" },
+      { id: 2, name: "Miguel Reyes", lat: 14.5530, lng: 121.0200, rating: 4.9, type: "premium" },
+      { id: 3, name: "Carlos Lim", lat: 14.5565, lng: 121.0220, rating: 4.7, type: "electric" },
+      { id: 4, name: "Juan Dela Cruz", lat: 14.5520, lng: 121.0180, rating: 4.6, type: "standard" },
+      { id: 5, name: "Jose Santos", lat: 14.5580, lng: 121.0260, rating: 4.8, type: "premium" }
+    ];
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeTheme();
+      initializeTabs();
+      initializeMap();
+      initializeRideSelection();
+      initializePaymentSelection();
+      setupEventListeners();
+      
+      // Show initial status
+      showStatus('Ready to book your ride!', 'info');
+    });
+
+    // Theme Management
+    function initializeTheme() {
+      const themeBtn = document.getElementById('themeBtn');
+      const body = document.body;
+      
+      function toggleTheme() {
+        const isDark = body.getAttribute('data-theme') === 'dark';
+        const newTheme = isDark ? 'light' : 'dark';
+        
+        body.setAttribute('data-theme', newTheme);
+        
+        const icon = themeBtn.querySelector('.theme-icon');
+        const text = themeBtn.querySelector('.theme-text');
+        
+        icon.textContent = newTheme === 'dark' ? '🌙' : '☀️';
+        text.textContent = newTheme === 'dark' ? 'Dark Mode' : 'Light Mode';
+        
+        localStorage.setItem('dumatoda-theme', newTheme);
+      }
+      
+      themeBtn.addEventListener('click', toggleTheme);
+      
+      // Load saved theme
+      const savedTheme = localStorage.getItem('dumatoda-theme');
+      if (savedTheme) {
+        body.setAttribute('data-theme', savedTheme);
+        const icon = themeBtn.querySelector('.theme-icon');
+        const text = themeBtn.querySelector('.theme-text');
+        
+        icon.textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+        text.textContent = savedTheme === 'dark' ? 'Dark Mode' : 'Light Mode';
+      }
+    }
+
+    // Tab Management
+    function initializeTabs() {
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      
+      tabButtons.forEach(tab => {
+        tab.addEventListener('click', function(e) {
+          const tabId = e.target.dataset.tab;
+          
+          // Don't do anything if clicking the same tab
+          if (currentTab === tabId) return;
+          
+          // Update current tab
+          currentTab = tabId;
+          
+          // Hide all tabs
+          document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+          });
+          
+          // Show selected tab
+          const tabElement = document.getElementById(`${tabId}-tab`);
+          if (tabElement) {
+            tabElement.classList.add('active');
+          }
+          
+          // Update tab buttons
+          tabButtons.forEach(btn => {
+            btn.classList.remove('active');
+          });
+          
+          e.target.classList.add('active');
+          
+          // Update map based on tab
+          updateMapForTab(tabId);
+        });
+      });
+    }
+
+    // Map Initialization
+    function initializeMap() {
+      // Set initial center to Metro Manila
+      const metroManila = { lat: 14.5995, lng: 120.9842 };
+      
+      // Create map
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: metroManila,
+        zoom: 13,
+        styles: getMapStyle(),
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+      });
+      
+      // Add user marker (simulated location)
+      const userMarker = new google.maps.Marker({
+        position: metroManila,
+        map: map,
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 10,
+          fillColor: '#00B894',
+          fillOpacity: 1,
+          strokeColor: '#ffffff',
+          strokeWeight: 2
+        },
+        title: 'Your Location'
+      });
+      
+      // Add drivers
+      addDriverMarkers();
+      
+      // Add AI hotspots
+      addAIHotspots();
+      
+      // Setup map controls
+      setupMapControls();
+    }
+
+    function getMapStyle() {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      
+      return isDark ? [
+        { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+        { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+        { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+        {
+          featureType: "administrative.locality",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#d59563" }]
+        },
+        {
+          featureType: "poi",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#d59563" }]
+        },
+        {
+          featureType: "poi.park",
+          elementType: "geometry",
+          stylers: [{ color: "#263c3f" }]
+        },
+        {
+          featureType: "poi.park",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#6b9a76" }]
+        },
+        {
+          featureType: "road",
+          elementType: "geometry",
+          stylers: [{ color: "#38414e" }]
+        },
+        {
+          featureType: "road",
+          elementType: "geometry.stroke",
+          stylers: [{ color: "#212a37" }]
+        },
+        {
+          featureType: "road",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#9ca5b3" }]
+        },
+        {
+          featureType: "road.highway",
+          elementType: "geometry",
+          stylers: [{ color: "#746855" }]
+        },
+        {
+          featureType: "road.highway",
+          elementType: "geometry.stroke",
+          stylers: [{ color: "#1f2835" }]
+        },
+        {
+          featureType: "road.highway",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#f3d19c" }]
+        },
+        {
+          featureType: "transit",
+          elementType: "geometry",
+          stylers: [{ color: "#2f3948" }]
+        },
+        {
+          featureType: "transit.station",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#d59563" }]
+        },
+        {
+          featureType: "water",
+          elementType: "geometry",
+          stylers: [{ color: "#17263c" }]
+        },
+        {
+          featureType: "water",
+          elementType: "labels.text.fill",
+          stylers: [{ color: "#515c6d" }]
+        },
+        {
+          featureType: "water",
+          elementType: "labels.text.stroke",
+          stylers: [{ color: "#17263c" }]
+        }
+      ] : [];
+    }
+
+    function addDriverMarkers() {
+      drivers.forEach(driver => {
+        const marker = new google.maps.Marker({
+          position: { lat: driver.lat, lng: driver.lng },
+          map: map,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 8,
+            fillColor: getDriverColor(driver.type),
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2
+          },
+          title: `${driver.name} (${driver.rating}★)`
+        });
+        
+        markers.push(marker);
+      });
+    }
+
+    function getDriverColor(type) {
+      switch(type) {
+        case 'premium': return '#FF6B35';
+        case 'electric': return '#22c55e';
+        case 'delivery': return '#3b82f6';
+        default: return '#00B894';
+      }
+    }
+
+    function addAIHotspots() {
+      // Simulate AI hotspots - areas with predicted high demand
+      const hotspots = [
+        { center: { lat: 14.5547, lng: 121.0244 }, radius: 500, intensity: 0.8 },
+        { center: { lat: 14.5600, lng: 121.0165 }, radius: 400, intensity: 0.6 },
+        { center: { lat: 14.5480, lng: 121.0190 }, radius: 600, intensity: 0.7 }
+      ];
+      
+      hotspots.forEach(hotspot => {
+        const circle = new google.maps.Circle({
+          strokeColor: '#00B894',
+          strokeOpacity: 0.3,
+          strokeWeight: 2,
+          fillColor: '#00B894',
+          fillOpacity: 0.1,
+          map: map,
+          center: hotspot.center,
+          radius: hotspot.radius
+        });
+      });
+    }
+
+    function setupMapControls() {
+      // Map type buttons
+      document.getElementById('mapStandard').addEventListener('click', function() {
+        setActiveMapBtn('mapStandard');
+        map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
+      });
+      
+      document.getElementById('mapTraffic').addEventListener('click', function() {
+        setActiveMapBtn('mapTraffic');
+        const trafficLayer = new google.maps.TrafficLayer();
+        trafficLayer.setMap(map);
+      });
+      
+      document.getElementById('mapSatellite').addEventListener('click', function() {
+        setActiveMapBtn('mapSatellite');
+        map.setMapTypeId(google.maps.MapTypeId.HYBRID);
+      });
+      
+      document.getElementById('mapPredictive').addEventListener('click', function() {
+        setActiveMapBtn('mapPredictive');
+        // Show AI predictive view (simulated)
+        showAIHeatmap();
+      });
+      
+      // Quick action buttons
+      document.getElementById('findNearby').addEventListener('click', findNearbyDrivers);
+      document.getElementById('estimateFare').addEventListener('click', estimateFare);
+      document.getElementById('setPickup').addEventListener('click', () => setLocationFromMap('pickup'));
+      document.getElementById('setDestination').addEventListener('click', () => setLocationFromMap('destination'));
+    }
+
+    function setActiveMapBtn(btnId) {
+      document.querySelectorAll('.map-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(btnId).classList.add('active');
+    }
+
+    function showAIHeatmap() {
+      // Simulate AI heatmap by adding more visual indicators
+      showStatus('AI Predictive View: Showing high-demand areas', 'info');
+    }
+
+    function findNearbyDrivers() {
+      // Simulate finding nearby drivers
+      const pickup = document.getElementById('pickup').value || 'Current Location';
+      showStatus(`Finding drivers near ${pickup}...`, 'info');
+      
+      // Simulate AI matching
+      setTimeout(() => {
+        showStatus(`Found ${drivers.length} available drivers nearby`, 'success');
+      }, 1000);
+    }
+
+    function estimateFare() {
+      const pickup = document.getElementById('pickup').value;
+      const destination = document.getElementById('destination').value;
+      
+      if (!pickup || !destination) {
+        showStatus('Please enter pickup and destination locations', 'error');
+        return;
+      }
+      
+      const baseFare = 40;
+      const distanceFare = Math.floor(Math.random() * 100) + 50;
+      const totalFare = baseFare + distanceFare;
+      
+      showStatus(`Estimated fare: ₱${totalFare} (Base: ₱${baseFare} + Distance: ₱${distanceFare})`, 'success');
+    }
+
+    function setLocationFromMap(type) {
+      const center = map.getCenter();
+      const address = `Near ${center.lat().toFixed(4)}, ${center.lng().toFixed(4)}`;
+      
+      if (type === 'pickup') {
+        document.getElementById('pickup').value = address;
+      } else {
+        document.getElementById('destination').value = address;
+      }
+      
+      showStatus(`Location set as ${type === 'pickup' ? 'pickup' : 'destination'}`, 'success');
+    }
+
+    function updateMapForTab(tabId) {
+      // Adjust map view based on tab
+      switch(tabId) {
+        case 'tracking':
+          // Center on active ride
+          map.setZoom(15);
+          map.setCenter({ lat: 14.5547, lng: 121.0244 });
+          break;
+        case 'delivery':
+          // Show delivery areas
+          map.setZoom(12);
+          break;
+        default:
+          // Default view for booking
+          map.setZoom(13);
+          map.setCenter({ lat: 14.5995, lng: 120.9842 });
+      }
+    }
+
+    // Ride Type Selection
+    function initializeRideSelection() {
+      const rideCards = document.querySelectorAll('.ride-type-card');
+      
+      rideCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+          const type = e.currentTarget.dataset.type;
+          
+          // Update selection
+          rideCards.forEach(c => {
+            c.classList.remove('selected');
+          });
+          e.currentTarget.classList.add('selected');
+          
+          selectedRideType = type;
+          
+          // Update ride type in booking tab
+          updateRideTypeDisplay(type);
+        });
+      });
+    }
+
+    function updateRideTypeDisplay(type) {
+      const rideTypeMap = {
+        standard: { name: 'Standard Bike', icon: 'fa-motorcycle', color: '#00B894' },
+        premium: { name: 'Premium Bike', icon: 'fa-crown', color: '#FF6B35' },
+        electric: { name: 'Eco Bike ⚡', icon: 'fa-leaf', color: '#22c55e' },
+        delivery: { name: 'Send Package', icon: 'fa-box', color: '#3b82f6' }
+      };
+      
+      const rideType = rideTypeMap[type] || rideTypeMap.standard;
+      showStatus(`Selected: ${rideType.name}`, 'info');
+    }
+
+    // Payment Selection
+    function initializePaymentSelection() {
+      const paymentOptions = document.querySelectorAll('.payment-option');
+      
+      paymentOptions.forEach(option => {
+        option.addEventListener('click', function(e) {
+          const payment = e.currentTarget.dataset.payment;
+          
+          // Update selection
+          paymentOptions.forEach(o => {
+            o.classList.remove('selected');
+          });
+          e.currentTarget.classList.add('selected');
+          
+          selectedPayment = payment;
+          showStatus(`Payment method: ${payment.toUpperCase()}`, 'info');
+        });
+      });
+    }
+
+    // Voice Command System
+    function setupVoiceCommands() {
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceModal = document.getElementById('voiceModal');
+      const stopListeningBtn = document.getElementById('stopListeningBtn');
+      const voiceText = document.getElementById('voiceText');
+      
+      voiceBtn.addEventListener('click', function() {
+        voiceModal.classList.add('show');
+        isVoiceListening = true;
+        startVoiceRecognition();
+      });
+      
+      stopListeningBtn.addEventListener('click', function() {
+        voiceModal.classList.remove('show');
+        isVoiceListening = false;
+        voiceText.textContent = 'Listening... Speak now';
+      });
+    }
+
+    function startVoiceRecognition() {
+      // This is a simulation - in a real app, you would use the Web Speech API
+      const voiceText = document.getElementById('voiceText');
+      const commands = [
+        "Book ride to BGC",
+        "Send package to Makati",
+        "Find nearby drivers",
+        "Cancel my ride",
+        "Track my delivery",
+        "Set pickup as current location"
+      ];
+      
+      // Simulate voice recognition
+      let counter = 0;
+      const simulation = setInterval(() => {
+        if (!isVoiceListening) {
+          clearInterval(simulation);
+          return;
+        }
+        
+        counter++;
+        
+        if (counter === 3) {
+          // Simulate receiving a command
+          const randomCommand = commands[Math.floor(Math.random() * commands.length)];
+          voiceText.textContent = `"${randomCommand}"`;
+          
+          // Process the command
+          setTimeout(() => {
+            processVoiceCommand(randomCommand);
+            document.getElementById('voiceModal').classList.remove('show');
+            isVoiceListening = false;
+          }, 1000);
+          
+          clearInterval(simulation);
+        }
+      }, 500);
+    }
+
+    function processVoiceCommand(command) {
+      if (command.includes("Book ride to")) {
+        const destination = command.replace("Book ride to", "").trim();
+        document.getElementById('destination').value = destination;
+        showStatus(`Destination set to ${destination} via voice command`, 'success');
+        
+        // Auto-book if pickup is already set
+        if (document.getElementById('pickup').value) {
+          setTimeout(bookRide, 500);
+        }
+      } else if (command.includes("Send package to")) {
+        const address = command.replace("Send package to", "").trim();
+        document.getElementById('deliveryAddress').value = address;
+        showStatus(`Delivery address set to ${address}`, 'success');
+        
+        // Switch to delivery tab
+        document.querySelector('[data-tab="delivery"]').click();
+      } else if (command.includes("Find nearby drivers")) {
+        findNearbyDrivers();
+      } else if (command.includes("Cancel my ride")) {
+        if (rideBooked) {
+          cancelRide();
+        } else {
+          showStatus('No active ride to cancel', 'error');
+        }
+      } else if (command.includes("Track my delivery")) {
+        if (deliveryBooked) {
+          document.querySelector('[data-tab="tracking"]').click();
+        } else {
+          showStatus('No active delivery to track', 'error');
+        }
+      } else if (command.includes("Set pickup")) {
+        document.getElementById('pickup').value = 'Current Location';
+        showStatus('Pickup set to current location', 'success');
+      }
+    }
+
+    // Ride Booking
+    function setupEventListeners() {
+      // Book ride button
+      document.getElementById('bookBtn').addEventListener('click', bookRide);
+      
+      // Schedule ride button
+      document.getElementById('scheduleBtn').addEventListener('click', scheduleRide);
+      
+      // Track ride button
+      document.getElementById('trackBtn').addEventListener('click', () => {
+        document.querySelector('[data-tab="tracking"]').click();
+      });
+      
+      // Cancel ride button
+      document.getElementById('cancelBtn').addEventListener('click', cancelRide);
+      
+      // Book delivery button
+      document.getElementById('bookDeliveryBtn').addEventListener('click', bookDelivery);
+      
+      // Get quote button
+      document.getElementById('getQuoteBtn').addEventListener('click', getDeliveryQuote);
+      
+      // Track delivery button
+      document.getElementById('trackDeliveryBtn').addEventListener('click', () => {
+        document.querySelector('[data-tab="tracking"]').click();
+      });
+      
+      // Safety buttons
+      document.getElementById('sosBtn').addEventListener('click', triggerSOS);
+      document.getElementById('shareBtn').addEventListener('click', shareRide);
+      document.getElementById('callBtn').addEventListener('click', callDriver);
+      document.getElementById('cancelTripBtn').addEventListener('click', cancelTrip);
+      
+      // Voice commands
+      setupVoiceCommands();
+    }
+
+    function bookRide() {
+      const pickup = document.getElementById('pickup').value;
+      const destination = document.getElementById('destination').value;
+      
+      if (!pickup || !destination) {
+        showStatus('Please enter both pickup and destination locations', 'error');
+        return;
+      }
+      
+      // Show AI matching animation
+      const aiMatching = document.getElementById('aiMatching');
+      aiMatching.classList.add('show');
+      
+      // Simulate AI matching process
+      setTimeout(() => {
+        aiMatching.classList.remove('show');
+        
+        // Show results
+        const rideResult = document.getElementById('rideResult');
+        rideResult.classList.add('show');
+        
+        rideBooked = true;
+        
+        // Update UI for tracking
+        document.getElementById('trackBtn').style.display = 'inline-flex';
+        
+        showStatus('✅ Ride booked successfully! Driver is on the way.', 'success');
+        
+        // Update map to show driver location
+        updateMapForTab('tracking');
+      }, 2000);
+    }
+
+    function scheduleRide() {
+      const pickup = document.getElementById('pickup').value;
+      const destination = document.getElementById('destination').value;
+      
+      if (!pickup || !destination) {
+        showStatus('Please enter both pickup and destination locations', 'error');
+        return;
+      }
+      
+      // Simulate scheduling
+      const now = new Date();
+      const scheduledTime = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
+      const timeString = scheduledTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      
+      showStatus(`Ride scheduled for ${timeString}. We'll notify you 15 minutes before.`, 'success');
+    }
+
+    function cancelRide() {
+      if (confirm('Are you sure you want to cancel this ride? Cancellation fee may apply.')) {
+        const rideResult = document.getElementById('rideResult');
+        rideResult.classList.remove('show');
+        
+        rideBooked = false;
+        
+        showStatus('Ride cancelled successfully.', 'success');
+      }
+    }
+
+    function bookDelivery() {
+      const pickup = document.getElementById('pickupAddress').value;
+      const destination = document.getElementById('deliveryAddress').value;
+      
+      if (!pickup || !destination) {
+        showStatus('Please enter both pickup and delivery addresses', 'error');
+        return;
+      }
+      
+      // Simulate booking process
+      const deliveryResult = document.getElementById('deliveryResult');
+      deliveryResult.classList.add('show');
+      
+      deliveryBooked = true;
+      
+      showStatus('✅ Delivery booked! Driver will arrive for pickup shortly.', 'success');
+    }
+
+    function getDeliveryQuote() {
+      const pickup = document.getElementById('pickupAddress').value;
+      const destination = document.getElementById('deliveryAddress').value;
+      const packageType = document.getElementById('packageType').value;
+      const packageSize = document.getElementById('packageSize').value;
+      
+      if (!pickup || !destination) {
+        showStatus('Please enter both pickup and delivery addresses', 'error');
+        return;
+      }
+      
+      const basePrice = 50;
+      const sizeMultiplier = { small: 1, medium: 1.5, large: 2 };
+      const typeMultiplier = { document: 1, food: 1.2, electronics: 1.5, clothing: 1.1, other: 1.3 };
+      
+      const price = Math.round(basePrice * sizeMultiplier[packageSize] * typeMultiplier[packageType]);
+      
+      showStatus(`Delivery quote: ₱${price} (Base: ₱${basePrice}, Size: ${packageSize}, Type: ${packageType})`, 'success');
+    }
+
+    // Safety Functions
+    function triggerSOS() {
+      if (confirm('Emergency SOS will notify police and your emergency contacts. Continue?')) {
+        showStatus('🚨 Emergency SOS activated! Authorities have been notified with your location.', 'error');
+        
+        // Simulate emergency response
+        setTimeout(() => {
+          showStatus('Police have been dispatched to your location. Stay on the line.', 'error');
+        }, 2000);
+      }
+    }
+
+    function shareRide() {
+      const rideDetails = {
+        driver: 'Rico Santos',
+        plate: 'ABC 123',
+        eta: '5 minutes',
+        tracking: 'https://dumatoda.app/track/DT-789012'
+      };
+      
+      // In a real app, this would use the Web Share API
+      const shareText = `I'm on a DumaTODA ride with ${rideDetails.driver} (${rideDetails.plate}). ETA: ${rideDetails.eta}. Track me: ${rideDetails.tracking}`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'My DumaTODA Ride',
+          text: shareText,
+          url: rideDetails.tracking
+        });
+      } else {
+        // Fallback: copy to clipboard
+        navigator.clipboard.writeText(shareText).then(() => {
+          showStatus('Ride tracking link copied to clipboard! Share it with your contacts.', 'success');
+        });
+      }
+    }
+
+    function callDriver() {
+      // Simulate calling driver
+      showStatus('📞 Calling driver... Please wait for connection.', 'info');
+      
+      setTimeout(() => {
+        showStatus('Connected to driver. You can now speak.', 'success');
+      }, 1500);
+    }
+
+    function cancelTrip() {
+      if (confirm('Are you sure you want to cancel this trip? A cancellation fee may apply.')) {
+        showStatus('Trip cancelled. We hope to serve you better next time.', 'success');
+        
+        // Reset UI
+        rideBooked = false;
+        document.querySelector('[data-tab="booking"]').click();
+      }
+    }
+
+    // Utility Functions
+    function showStatus(message, type = 'error') {
+      const status = document.getElementById('status');
+      if (currentTab === 'delivery') {
+        status = document.getElementById('deliveryStatus');
+      }
+      
+      status.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+      status.className = `status show ${type}`;
+      
+      // Auto-hide success messages after 5 seconds
+      if (type === 'success') {
+        setTimeout(() => {
+          status.className = 'status';
+        }, 5000);
+      }
+    }
+
+    // Initialize the app
+    setTimeout(() => {
+      // Show a welcome message
+      showStatus('Welcome to DumaTODA! Enter your locations to book a ride.', 'info');
+      
+      // Simulate some initial activity on the map
+      setTimeout(() => {
+        showStatus('AI detected high demand in Makati area. Drivers being repositioned.', 'info');
+      }, 3000);
+    }, 1000);
+  </script>
+</body>
+</html>
